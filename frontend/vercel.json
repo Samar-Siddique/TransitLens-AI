@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://transitlens-ai-backend.onrender.com*"
+      "destination": "https://transitlens-ai-backend.onrender.com/api/:path*"
     }
   ]
 }
