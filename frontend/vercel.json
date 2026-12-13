@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://transitlens-ai-backend.onrender.com*"
+    }
+  ]
+}
