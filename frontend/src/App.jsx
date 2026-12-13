@@ -14,11 +14,29 @@ import DistributionSection from "./features/DistributionSection";
 import AdvancedSection from "./features/AdvancedSection";
 import MethodologySection from "./features/MethodologySection";
 import AssistantPanel from "./features/assistant/AssistantPanel";
+import { useBackendReady } from "./hooks/useBackendReady";
+import BackendStartup from "./components/ui/BackendStartup";
+
 
 const EMPTY_ROWS = [];
 
 export default function App() {
   const theme = useTheme();
+  const { status, retry } = useBackendReady();
+
+  if (status !== "ready") {
+    return (
+      <BackendStartup
+        unavailable={status === "unavailable"}
+        onRetry={retry}
+      />
+    );
+  }
+
+  return <DashboardApp theme={theme} />;
+}
+
+function DashboardApp({ theme }) {
   const filterState = useFilters();
   const dashboard = useDashboardData(filterState.filters);
   const rows = (endpoint) =>
