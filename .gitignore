@@ -1,0 +1,23 @@
+# Sensitive credentials
+.env
+.env.*
+!.env.example
+!.env.assistant.example
+
+# Dependencies
+.venv/
+venv/
+node_modules/
+__pycache__/
+dist/
+
+# Large datasets
+data/raw/
+data/processed/*
+!data/processed/passenger_boardings.csv
+
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.zip
+*.db

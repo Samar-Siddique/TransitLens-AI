@@ -1,0 +1,8 @@
+.live-vehicle-marker { background: transparent; border: 0; }
+.vehicle-badge { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; padding: 3px 5px; border: 2px solid white; border-radius: 7px; color: white; font: 700 11px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 1px 5px #0005; }
+.vehicle-badge svg { width: 16px; height: 16px; flex: none; }
+.vehicle-followed { outline: 3px solid #2563eb; }
+.vehicle-heading { position: absolute; inset: -5px; pointer-events: none; }
+.vehicle-heading i { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 6px solid #334155; }
+.vehicle-follow-button, .vehicle-follow-status button { background: #2563eb; color: white; border-radius: 5px; padding: 5px 9px; cursor: pointer; }
+.vehicle-follow-status { position: absolute; z-index: 1000; bottom: 25px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 7px; background: white; color: #0f172a; box-shadow: 0 1px 5px #0003; }

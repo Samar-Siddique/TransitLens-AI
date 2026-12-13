@@ -1,0 +1,482 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 96%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --border: 214 32% 91%;
+    --muted: 210 40% 92%;
+    --primary: 221 83% 53%;
+    color-scheme: light;
+    --surface-gradient: linear-gradient(to bottom right,
+        hsl(var(--card)),
+        hsl(var(--muted)));
+  }
+
+  .dark {
+    --background: 222 47% 8%;
+    --foreground: 210 40% 96%;
+    --card: 217 33% 13%;
+    --border: 215 25% 23%;
+    --muted: 217 33% 20%;
+    --primary: 217 91% 60%;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    @apply outline outline-2 outline-blue-500;
+  }
+}
+
+@layer components {
+  .app {
+    @apply min-h-screen;
+  }
+
+  .sidebar {
+    @apply fixed inset-y-0 left-0 z-[1001] flex w-60 flex-col border-r border-border bg-card p-5 max-lg:-translate-x-full transition-transform;
+  }
+
+  .sidebar.open {
+    @apply translate-x-0;
+  }
+
+  .brand {
+    @apply mb-12 flex items-center gap-3 text-xl font-bold tracking-tight;
+  }
+
+  .brand b {
+    @apply text-blue-500;
+  }
+
+  .brand small {
+    @apply block text-[9px] tracking-widest opacity-60;
+  }
+
+  .logo {
+    @apply rounded-xl bg-blue-600 p-3 text-white;
+  }
+
+  .navlabel {
+    @apply mb-3 text-xs tracking-widest opacity-60;
+  }
+
+  .navitem {
+    @apply flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-muted;
+  }
+
+  .navitem.selected {
+    @apply bg-muted text-blue-500;
+  }
+
+  .sidefoot {
+    @apply mt-auto text-xs leading-loose opacity-70;
+  }
+
+  .dot {
+    @apply inline-block h-2 w-2 rounded-full bg-emerald-500;
+  }
+
+  main {
+    @apply lg:ml-60;
+  }
+
+  header {
+    @apply sticky top-0 z-[1000] flex h-16 items-center justify-between border-b border-border bg-card px-5;
+  }
+
+  .crumb,
+  .status {
+    @apply text-xs opacity-70 max-sm:hidden;
+  }
+
+  .headeractions {
+    @apply flex items-center gap-3;
+  }
+
+  .iconbtn {
+    @apply rounded-lg border border-border p-2 hover:bg-muted;
+  }
+
+  .mobile {
+    @apply lg:hidden;
+  }
+
+  .content {
+    @apply mx-auto max-w-[1700px] space-y-5 p-4 md:p-7;
+  }
+
+  .hero {
+    @apply rounded-2xl border border-border bg-gradient-to-br from-card to-muted p-6;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold tracking-widest text-blue-500;
+  }
+
+  h1 {
+    @apply my-3 text-3xl font-bold tracking-tight md:text-4xl;
+  }
+
+  p {
+    @apply leading-relaxed opacity-80;
+  }
+
+  .period {
+    @apply mt-4 inline-flex items-center gap-2 text-xs;
+  }
+
+  .filters {
+    @apply flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4;
+  }
+
+  .filters label {
+    @apply flex min-w-[120px] flex-1 flex-col gap-2 text-xs;
+  }
+
+  .filters input,
+  .filters select {
+    @apply w-full rounded-md border border-border bg-background p-2 text-sm;
+  }
+
+  .kpis {
+    @apply grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6;
+  }
+
+  .kpi,
+  .panel {
+    @apply min-w-0 rounded-2xl border border-border bg-card p-5;
+  }
+
+  .kpi {
+    @apply flex flex-col gap-2;
+  }
+
+  .kpi svg {
+    @apply text-blue-500;
+  }
+
+  .kpi span {
+    @apply text-xs opacity-70;
+  }
+
+  .kpi strong {
+    @apply text-xl font-bold tracking-tight;
+  }
+
+  h2 {
+    @apply scroll-mt-24 text-xl font-semibold tracking-tight;
+  }
+
+  .charts {
+    @apply grid gap-4 xl:grid-cols-2;
+  }
+
+  .wide {
+    @apply col-span-full;
+  }
+
+  .panel h3 {
+    @apply font-semibold;
+  }
+
+  .panel p {
+    @apply text-sm;
+  }
+
+  .notice,
+  .empty {
+    @apply flex min-h-24 flex-wrap items-center justify-center gap-3 text-sm;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-muted;
+  }
+
+  .chartsk {
+    @apply h-80;
+  }
+
+  .correlations {
+    @apply grid gap-4 p-3;
+  }
+
+  .correlations>div {
+    @apply grid grid-cols-[65px_1fr_55px] items-center gap-3 text-sm;
+  }
+
+  .track {
+    @apply h-3 overflow-hidden rounded-full bg-muted;
+  }
+
+  .track i {
+    @apply block h-full rounded-full;
+  }
+
+  .methodology {
+    @apply scroll-mt-24 space-y-3;
+  }
+
+  .methodology a {
+    @apply text-blue-500;
+  }
+
+  footer {
+    @apply py-6 text-center text-xs opacity-60;
+  }
+
+  #overview {
+    @apply scroll-mt-24;
+  }
+}
+
+/* =========================================
+   TransitLens geographical map theme
+   ========================================= */
+
+.transit-map-dark {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%) saturate(75%);
+}
+
+
+/* =========================================
+   loader Animations
+   ========================================= */
+
+@keyframes loader-wave {
+
+  0%,
+  100% {
+    transform: scaleY(0.25);
+    opacity: 0.35;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes loader-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.loader-bar {
+  animation: loader-wave 1.2s ease-in-out infinite;
+}
+
+.loader-progress {
+  animation: loader-slide 1.5s ease-in-out infinite;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(100deg,
+      rgb(148 163 184 / 0.12) 20%,
+      rgb(96 165 250 / 0.25) 50%,
+      rgb(148 163 184 / 0.12) 80%);
+
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .loader-bar,
+  .loader-progress,
+  .skeleton-shimmer {
+    animation: none;
+  }
+}
+
+/* Show tooltip on hover or focus */
+.app-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.app-tooltip-content {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 2000;
+
+  padding: 5px 8px;
+  border-radius: 4px;
+
+  background: #1e293b;
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  pointer-events: none;
+}
+
+/* Responsive layout: desktop styles remain unchanged. */
+@media (max-width: 1023px) {
+  .app>.sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-width: calc(100vw - 48px);
+  }
+
+  .app>.sidebar .navitem {
+    flex-shrink: 0;
+  }
+
+  .app>.sidebar .sidefoot {
+    padding-top: 20px;
+  }
+
+  .app>.sidebar:not(.open) {
+    visibility: hidden;
+  }
+
+  .app>main {
+    min-width: 0;
+  }
+
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content>section {
+    min-width: 0;
+    scroll-margin-top: 80px;
+  }
+}
+
+@media (max-width: 639px) {
+  .app>main>header {
+    padding-inline: 12px;
+  }
+
+  .headeractions {
+    gap: 8px;
+  }
+
+  .iconbtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .content {
+    padding: 12px;
+    padding-bottom: 88px;
+  }
+
+  .hero,
+  .panel,
+  .kpi {
+    padding: 12px;
+  }
+
+  .hero h1 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .kpi strong {
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .kpi .skeleton {
+    max-width: 100%;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .filters label {
+    min-width: 0;
+  }
+
+  .filters input,
+  .filters select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .filters button {
+    min-height: 44px;
+  }
+
+  .correlations {
+    padding: 0;
+  }
+
+  .correlations>div {
+    grid-template-columns: 55px minmax(0, 1fr) 45px;
+    gap: 6px;
+  }
+
+  .vehicle-follow-status {
+    max-width: calc(100% - 24px);
+    flex-wrap: wrap;
+  }
+
+  .leaflet-popup-content {
+    max-width: calc(100vw - 100px);
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 359px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+
+/* =========================================
+   Unified dashboard surface
+   ========================================= */
+
+.hero,
+.kpi,
+.panel,
+.filters,
+.dashboard-card {
+  background: var(--surface-gradient);
+}
