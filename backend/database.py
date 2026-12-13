@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 @contextmanager
 def connection():
-    con = duckdb.connect(':memory:', config={'threads': 4, 'memory_limit': '2GB'})
+    con = duckdb.connect(':memory:', config={'threads': 1, 'memory_limit': '200MB'})
     try:
         for name in FILES:
             path = DATA / (name + '.parquet')

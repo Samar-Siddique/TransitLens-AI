@@ -21,3 +21,8 @@ data/processed/*
 *.duckdb.wal
 *.zip
 *.db
+
+# Required deployment datasets
+!/data/processed/
+!/data/processed/*.parquet
+!/data/processed/passenger_boardings.csv
