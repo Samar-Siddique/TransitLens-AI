@@ -1,0 +1,31 @@
+.navora-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1.5px solid #60a5fa;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #172554, #1e3a5f);
+  color: #93c5fd;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgb(37 99 235 / 25%);
+  animation: navora-glow 3s ease-in-out infinite;
+}
+
+@keyframes navora-glow {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 12px rgb(37 99 235 / 25%);
+  }
+
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 22px rgb(59 130 246 / 50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navora-icon {
+    animation: none;
+  }
+}

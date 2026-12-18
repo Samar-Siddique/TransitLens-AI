@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, RefObject } from "react";
 
 import {
-  ArrowUpRight,
-  ChartNoAxesCombined,
   Bus,
   ChevronDown,
   ChevronRight,
@@ -14,13 +12,16 @@ import {
   LoaderCircle,
   Route,
   Send,
-  Sparkles,
   TrainFront,
+  Trash2,
   X,
 } from "lucide-react";
 import ReactECharts from "echarts-for-react";
 import axios from "axios";
 import { MODE_COLORS } from "../live/vehicle";
+import { Button } from "../../components/ui/button";
+import { Tooltip } from "../../components/ui/tooltip";
+import NavoraIcon from "./NavoraIcon";
 
 // ======================================================
 // Types
@@ -107,15 +108,17 @@ interface JourneyCardProps {
 }
 
 interface ChatInputProps {
+  inputRef: RefObject<HTMLInputElement>;
   input: string;
   pending: boolean;
+  disabled: boolean;
   onChange: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
-interface SuggestedQuestionsProps {
-  pending: boolean;
-  onSelect: (question: string) => void;
+interface DeleteConversationDialogProps {
+  onCancel: () => void;
+  onConfirm: () => void;
 }
 
 // ======================================================
@@ -128,27 +131,6 @@ const REQUEST_TIMEOUT = 90_000;
 const LIVE_VEHICLE_MAX_AGE = 90_000;
 const MAX_CONVERSATION_MESSAGES = 20;
 const MAX_INPUT_LENGTH = 4000;
-
-const SUGGESTED_QUESTIONS = [
-  {
-    title: "Plan my journey",
-    description: "Find a public transport connection",
-    question: "How can I travel from Myyrmäki to Arcada University?",
-    icon: Route,
-  },
-  {
-    title: "Explore passenger statistics",
-    description: "Compare historical passenger boardings",
-    question: "Compare passenger boardings in 2024 and 2025",
-    icon: ChartNoAxesCombined,
-  },
-  {
-    title: "Analyze transport services",
-    description: "Explore scheduled Metro services",
-    question: "Show scheduled Metro services",
-    icon: TrainFront,
-  },
-];
 
 const DEFAULT_ERROR_MESSAGE =
   "Assistant unavailable. Check backend and API configuration.";
@@ -165,6 +147,7 @@ const timeFormatter = new Intl.DateTimeFormat("en-GB", {
 
 const compactNumberFormatter = new Intl.NumberFormat("en", {
   notation: "compact",
+  compactDisplay: "long",
   maximumFractionDigits: 1,
 });
 
@@ -209,6 +192,7 @@ function getLiveVehicleSnapshot(vehicles?: LiveVehicle[]) {
 async function requestAssistant(
   messages: Message[],
   live?: LiveVehicle[],
+  signal?: AbortSignal,
 ): Promise<AssistantReply> {
   const conversation = messages
     .slice(-MAX_CONVERSATION_MESSAGES)
@@ -225,6 +209,7 @@ async function requestAssistant(
     },
     {
       timeout: REQUEST_TIMEOUT,
+      signal,
     },
   );
 
@@ -241,6 +226,8 @@ function ChatChart({ chart, dark }: ChatChartProps) {
       backgroundColor: "transparent",
       tooltip: {
         trigger: "axis",
+        valueFormatter: (value: string | number) =>
+          compactNumberFormatter.format(Number(value)),
       },
       grid: {
         left: 12,
@@ -420,7 +407,8 @@ function ChatMessage({ message, dark }: ChatMessageProps) {
     >
       {!isUser && (
         <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-          <span aria-hidden="true">🤖</span> TransitLens AI
+          <NavoraIcon size={14} />
+          <span>Navora</span>
         </div>
       )}
       <p className="whitespace-pre-wrap break-words">
@@ -446,49 +434,17 @@ function ChatMessage({ message, dark }: ChatMessageProps) {
 }
 
 // ======================================================
-// Suggested questions
+// Empty chat state
 // ======================================================
 
-function RobotAvatar({ className = "" }: { className?: string }) {
+function ChatWelcome() {
   return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center ${className}`}
-    >
-      <span className="tl-ai-robot">🤖</span>
-    </span>
-  );
-}
-
-function SuggestedQuestions({ pending, onSelect }: SuggestedQuestionsProps) {
-  return (
-    <div className="space-y-3">
-      <div className="px-2 py-5 text-center">
-        <RobotAvatar className="mx-auto mb-3 h-16 w-16 rounded-2xl bg-blue-500/10 text-4xl" />
-        <h3 className="text-lg font-semibold">Hey, where are we going?</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Explore Helsinki's transport network with AI-powered insights.
-        </p>
-      </div>
-
-      {SUGGESTED_QUESTIONS.map(({ title, description, question, icon: Icon }) => (
-        <button
-          key={question}
-          type="button"
-          disabled={pending}
-          onClick={() => onSelect(question)}
-          className="group flex w-full items-center gap-3 rounded-xl border border-border p-3 text-left transition-colors hover:border-blue-500/50 hover:bg-blue-500/5 disabled:opacity-50"
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
-            <Icon size={20} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium">{title}</span>
-            <span className="mt-1 block text-xs text-muted-foreground">{description}</span>
-          </span>
-          <ArrowUpRight size={16} className="shrink-0 text-muted-foreground group-hover:text-blue-500" />
-        </button>
-      ))}
+    <div className="px-2 py-5 text-center">
+      <NavoraIcon size={64} className="mx-auto mb-3" />
+      <h3 className="text-lg font-semibold">Hi, I’m Navora</h3>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Ask me about Helsinki public transport.
+      </p>
     </div>
   );
 }
@@ -496,7 +452,7 @@ function SuggestedQuestions({ pending, onSelect }: SuggestedQuestionsProps) {
 function TypingIndicator() {
   return (
     <div role="status" className="flex items-center gap-3 text-xs text-muted-foreground">
-      <RobotAvatar className="h-9 w-9 rounded-xl bg-blue-500/10 text-xl" />
+      <NavoraIcon size={36} />
       <span>Analyzing transport data</span>
       <span aria-hidden="true" className="flex gap-1">
         {[0, 1, 2].map((index) => (
@@ -512,12 +468,14 @@ function TypingIndicator() {
 // ======================================================
 
 function ChatInput({
+  inputRef,
   input,
   pending,
+  disabled,
   onChange,
   onSubmit,
 }: ChatInputProps) {
-  const isDisabled = pending || !input.trim();
+  const isDisabled = disabled || pending || !input.trim();
 
   return (
     <form
@@ -525,10 +483,12 @@ function ChatInput({
       onSubmit={onSubmit}
     >
       <input
+        ref={inputRef}
         type="text"
+        disabled={disabled}
         value={input}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Ask about Helsinki transport..."
+        placeholder="Message Navora about Helsinki transport..."
         aria-label="Your question"
         maxLength={MAX_INPUT_LENGTH}
         className="
@@ -561,28 +521,111 @@ function ChatInput({
 // Assistant header
 // ======================================================
 
-function AssistantHeader({ onClose }: { onClose: () => void }) {
+function DeleteConversationDialog({
+  onCancel,
+  onConfirm,
+}: DeleteConversationDialogProps) {
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    cancelButtonRef.current?.focus();
+  }, []);
+
+  return (
+    <div
+      role="alertdialog"
+      aria-labelledby="delete-conversation-title"
+      aria-describedby="delete-conversation-description"
+      className="
+        mx-auto mt-8 w-full max-w-sm rounded-2xl border
+        border-border bg-background p-5 text-foreground shadow-lg
+      "
+    >
+      <h2
+        id="delete-conversation-title"
+        className="text-lg font-semibold"
+      >
+        Delete conversation?
+      </h2>
+      <p
+        id="delete-conversation-description"
+        className="mt-2 text-sm text-muted-foreground"
+      >
+        This will permanently clear the current chat history.
+      </p>
+      <div className="mt-6 flex flex-wrap justify-end gap-2">
+        <Button
+          ref={cancelButtonRef}
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          className="bg-red-600 hover:bg-red-700 focus-visible:ring-red-500"
+          onClick={onConfirm}
+        >
+          Delete Conversation
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function AssistantHeader({
+  onClose,
+  onDelete,
+  canDelete,
+  deleteButtonRef,
+}: {
+  onClose: () => void;
+  onDelete: () => void;
+  canDelete: boolean;
+  deleteButtonRef: RefObject<HTMLButtonElement>;
+}) {
   return (
     <header className="flex shrink-0 items-center justify-between gap-3 bg-gradient-to-r from-blue-700 to-indigo-700 p-4 text-white">
       <div className="flex min-w-0 items-center gap-3">
-        <RobotAvatar className="h-12 w-12 rounded-2xl bg-white/15 text-3xl" />
+        <NavoraIcon size={48} />
         <div className="min-w-0">
-          <h2 className="text-base font-semibold">TransitLens AI</h2>
-          <p className="mt-1 text-xs text-blue-100">Intelligent transport assistant</p>
+          <h2 className="text-base font-semibold">Navora</h2>
+          <p className="mt-1 text-xs text-blue-100">TransitLens AI assistant</p>
         </div>
       </div>
-      <button type="button" aria-label="Close assistant" onClick={onClose} className="rounded-lg p-2 transition-colors hover:bg-white/15">
-        <X size={20} />
-      </button>
+      <div className="flex shrink-0 items-center gap-1">
+        <Tooltip content="Delete conversation">
+          <button
+            ref={deleteButtonRef}
+            type="button"
+            aria-label="Delete conversation"
+            disabled={!canDelete}
+            onClick={onDelete}
+            className="
+              rounded-lg p-2 text-white transition-colors
+              hover:bg-red-500/15 hover:text-red-200
+              disabled:cursor-not-allowed disabled:opacity-40
+              disabled:hover:bg-transparent disabled:hover:text-white
+            "
+          >
+            <Trash2 size={20} />
+          </button>
+        </Tooltip>
+        <button
+          type="button"
+          aria-label="Close assistant"
+          onClick={onClose}
+          className="rounded-lg p-2 transition-colors hover:bg-white/15"
+        >
+          <X size={20} />
+        </button>
+      </div>
     </header>
   );
 }
 
 const ASSISTANT_STYLES = `
-  @keyframes tl-ai-float {
-    0%, 100% { transform: translateY(0) rotate(-5deg); }
-    50% { transform: translateY(-4px) rotate(5deg); }
-  }
   @keyframes tl-ai-glow {
     0%, 100% { box-shadow: 0 5px 20px rgb(37 99 235 / 30%); }
     50% { box-shadow: 0 5px 28px rgb(99 102 241 / 55%); }
@@ -595,12 +638,11 @@ const ASSISTANT_STYLES = `
     0%, 60%, 100% { transform: translateY(0); opacity: .5; }
     30% { transform: translateY(-4px); opacity: 1; }
   }
-  .tl-ai-robot { display: inline-block; animation: tl-ai-float 2.8s ease-in-out infinite; }
   .tl-ai-launcher { animation: tl-ai-glow 3s ease-in-out infinite; }
   .tl-ai-panel { animation: tl-ai-enter .22s ease-out both; transform-origin: bottom right; }
   .tl-ai-dot { animation: tl-ai-typing 1.2s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {
-    .tl-ai-robot, .tl-ai-launcher, .tl-ai-panel, .tl-ai-dot { animation: none; }
+    .tl-ai-launcher, .tl-ai-panel, .tl-ai-dot { animation: none; }
   }
 `;
 
@@ -617,11 +659,18 @@ export default function AssistantPanel({
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const assistantRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const requestInFlight = useRef(false);
+  const requestControllerRef = useRef<AbortController | null>(null);
+  const requestVersionRef = useRef(0);
+  const focusInputAfterDeleteRef = useRef(false);
+  const focusDeleteButtonAfterCancelRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -633,11 +682,16 @@ export default function AssistantPanel({
         !assistantRef.current.contains(event.target)
       ) {
         setOpen(false);
+        setDeleteDialogOpen(false);
       }
     }
 
     function handleEscapeKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        if (deleteDialogOpen) {
+          cancelDeleteConversation();
+          return;
+        }
         setOpen(false);
         triggerRef.current?.focus();
       }
@@ -650,7 +704,27 @@ export default function AssistantPanel({
       document.removeEventListener("pointerdown", handleOutsideClick, true);
       document.removeEventListener("keydown", handleEscapeKey);
     };
-  }, [open]);
+  }, [open, deleteDialogOpen]);
+
+  useEffect(
+    () => () => {
+      requestVersionRef.current += 1;
+      requestControllerRef.current?.abort();
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (deleteDialogOpen || !open) return;
+
+    if (focusInputAfterDeleteRef.current) {
+      focusInputAfterDeleteRef.current = false;
+      inputRef.current?.focus();
+    } else if (focusDeleteButtonAfterCancelRef.current) {
+      focusDeleteButtonAfterCancelRef.current = false;
+      deleteButtonRef.current?.focus();
+    }
+  }, [deleteDialogOpen, open]);
 
   useEffect(() => {
     if (open && messagesRef.current) {
@@ -660,7 +734,25 @@ export default function AssistantPanel({
 
   function closeAssistant() {
     setOpen(false);
+    setDeleteDialogOpen(false);
     triggerRef.current?.focus();
+  }
+
+  function cancelDeleteConversation() {
+    focusDeleteButtonAfterCancelRef.current = true;
+    setDeleteDialogOpen(false);
+  }
+
+  function deleteConversation() {
+    requestVersionRef.current += 1;
+    requestControllerRef.current?.abort();
+    requestControllerRef.current = null;
+    requestInFlight.current = false;
+    setMessages([]);
+    setInput("");
+    setPending(false);
+    setDeleteDialogOpen(false);
+    focusInputAfterDeleteRef.current = true;
   }
 
   async function sendMessage(question: string) {
@@ -676,8 +768,11 @@ export default function AssistantPanel({
     };
 
     const nextMessages = [...messages, userMessage];
+    const requestId = ++requestVersionRef.current;
+    const controller = new AbortController();
 
     requestInFlight.current = true;
+    requestControllerRef.current = controller;
     setMessages(nextMessages);
     setInput("");
     setPending(true);
@@ -686,7 +781,15 @@ export default function AssistantPanel({
       const reply = await requestAssistant(
         nextMessages,
         live,
+        controller.signal,
       );
+
+      if (
+        controller.signal.aborted ||
+        requestId !== requestVersionRef.current
+      ) {
+        return;
+      }
 
       const assistantMessage: Message = {
         role: "assistant",
@@ -703,6 +806,13 @@ export default function AssistantPanel({
         onAction(reply.action);
       }
     } catch (error) {
+      if (
+        controller.signal.aborted ||
+        requestId !== requestVersionRef.current
+      ) {
+        return;
+      }
+
       const errorMessage: Message = {
         role: "assistant",
         content: getErrorMessage(error),
@@ -713,8 +823,11 @@ export default function AssistantPanel({
         errorMessage,
       ]);
     } finally {
-      requestInFlight.current = false;
-      setPending(false);
+      if (requestId === requestVersionRef.current) {
+        requestControllerRef.current = null;
+        requestInFlight.current = false;
+        setPending(false);
+      }
     }
   }
 
@@ -735,7 +848,7 @@ export default function AssistantPanel({
       <style>{ASSISTANT_STYLES}</style>
       {open && (
         <section
-          aria-label="TransitLens AI assistant"
+          aria-label="Navora assistant"
           className="
             tl-ai-panel mb-3 flex h-[min(650px,75dvh)]
             w-[min(380px,calc(100vw-40px))] max-sm:w-[min(380px,calc(100vw-24px))] max-sm:max-h-[calc(100dvh-100px)]
@@ -746,6 +859,9 @@ export default function AssistantPanel({
         >
           <AssistantHeader
             onClose={closeAssistant}
+            onDelete={() => setDeleteDialogOpen(true)}
+            canDelete={messages.length > 0}
+            deleteButtonRef={deleteButtonRef}
           />
 
           <div
@@ -754,35 +870,36 @@ export default function AssistantPanel({
             role="log"
             aria-live="polite"
           >
-            {messages.length === 0 && (
-              <SuggestedQuestions
-                pending={pending}
-                onSelect={(question) =>
-                  void sendMessage(question)
-                }
+            {deleteDialogOpen ? (
+              <DeleteConversationDialog
+                onCancel={cancelDeleteConversation}
+                onConfirm={deleteConversation}
               />
+            ) : (
+              <>
+                {messages.length === 0 && <ChatWelcome />}
+
+                {messages.map((message, index) => (
+                  <ChatMessage
+                    key={index}
+                    message={message}
+                    dark={dark}
+                  />
+                ))}
+
+                {pending && <TypingIndicator />}
+              </>
             )}
-
-            {messages.map((message, index) => (
-              <ChatMessage
-                key={index}
-                message={message}
-                dark={dark}
-              />
-            ))}
-
-            {pending && <TypingIndicator />}
           </div>
 
           <ChatInput
+            inputRef={inputRef}
             input={input}
             pending={pending}
+            disabled={deleteDialogOpen}
             onChange={setInput}
             onSubmit={handleSubmit}
           />
-          <p className="pb-3 text-center text-[10px] text-muted-foreground">
-            Powered by Gemini AI · HSL Open Data
-          </p>
         </section>
       )}
 
@@ -790,7 +907,7 @@ export default function AssistantPanel({
         type="button"
         ref={triggerRef}
         aria-expanded={open}
-        aria-label={open ? "Close AI assistant" : "Open AI assistant"}
+        aria-label={open ? "Close Navora assistant" : "Open Navora assistant"}
         onClick={handleToggle}
         className="
           tl-ai-launcher ml-auto flex items-center gap-3
@@ -801,10 +918,9 @@ export default function AssistantPanel({
         {open ? (
           <X size={22} />
         ) : (
-          <RobotAvatar className="h-9 w-9 rounded-full bg-white/15 text-2xl" />
+          <NavoraIcon size={36} />
         )}
-        <span className="text-sm font-semibold">{open ? "Close" : "Ask Me"}</span>
-        {!open && <Sparkles size={16} aria-hidden="true" />}
+        <span className="text-sm font-semibold">{open ? "Close" : "Navora"}</span>
       </button>
     </div>
   );
