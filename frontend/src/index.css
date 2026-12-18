@@ -86,7 +86,7 @@
     @apply inline-block h-2 w-2 rounded-full bg-emerald-500;
   }
 
-  main {
+  .app > main {
     @apply lg:ml-60;
   }
 
