@@ -73,7 +73,18 @@ def normalize_mode(mode: Any) -> str | None:
 
 
 def format_number(value: int | float) -> str:
-    """Format transport statistics for readable responses."""
+    """Format assistant statistics with readable magnitudes."""
+
+    magnitude = abs(value)
+
+    for threshold, unit in (
+        (1_000_000_000, "billion"),
+        (1_000_000, "million"),
+        (1_000, "thousand"),
+    ):
+        if magnitude >= threshold:
+            compact = f"{value / threshold:.1f}".rstrip("0").rstrip(".")
+            return f"{compact} {unit}"
 
     return f"{value:,}"
 
@@ -120,11 +131,8 @@ def handle_passengers(
     if intent.get("month"):
         return {
             "text": (
-                "I'd be happy to help! 😊\n\n"
-                "Unfortunately, individual monthly passenger "
-                "figures aren't available in our imported reports.\n\n"
-                "I can compare full-year statistics or "
-                "January–September totals instead."
+                "Monthly boarding figures aren't available. "
+                "I can provide annual or January–September totals."
             )
         }
 
@@ -175,22 +183,52 @@ def handle_passengers(
             if available_years
             else "none for this selection"
         )
+        requested = (
+            format_years(requested_years)
+            if requested_years
+            else "the requested selection"
+        )
 
         return {
             "text": (
-                "I couldn't find passenger statistics "
-                "for your requested years.\n\n"
-                f"Available years: {available}.\n\n"
-                "Would you like to explore one of these instead?"
+                f"No {period_label} boarding data is available "
+                f"for {requested}. "
+                f"Available years: {available}."
             )
         }
 
+    if len(selected) == 1:
+        row = selected[0]
+        period_description = (
+            "full-year"
+            if period == "annual"
+            else "January–September"
+        )
+        transport_description = (
+            f"for {transport_label}"
+            if mode
+            else "across all transport modes"
+        )
+        text = (
+            f"{row['year']} {period_description}: "
+            f"{format_number(row['boardings'])} boardings "
+            f"{transport_description}."
+        )
+
+        if missing_years:
+            text += (
+                f" No data for {format_years(missing_years)}."
+            )
+        else:
+            text += " Boardings are not unique passengers."
+
+        return {
+            "text": text,
+            "sources": [row["source"]],
+        }
+
     lines = [
-        (
-            f"Here's what I found for {transport_label} "
-            f"using HSL's {period_label} passenger statistics. 📊"
-        ),
-        "",
+        f"{period_label.capitalize()} boardings for {transport_label}:",
     ]
 
     for row in selected:
@@ -250,10 +288,7 @@ def handle_passengers(
 
     lines.extend([
         "",
-        "These figures represent boardings, "
-        "not unique passengers.",
-        "",
-        "I've prepared a chart for you below.",
+        "Boardings are not unique passengers.",
     ])
 
     return {
@@ -590,7 +625,7 @@ def handle_live(
         "",
         (
             f"Matching {transport_label.lower()} vehicles"
-            f"{route_label}: {len(selected):,}"
+            f"{route_label}: {format_number(len(selected))}"
         ),
     ]
 
@@ -613,7 +648,7 @@ def handle_live(
             mode_counts.items()
         ):
             lines.append(
-                f"• {vehicle_mode}: {count:,}"
+                f"• {vehicle_mode}: {format_number(count)}"
             )
 
     lines.extend([
@@ -647,14 +682,9 @@ def handle_help(
 
     return {
         "text": (
-            "Hey there! 👋 I'm TransitLens AI.\n\n"
-            "I can help you with:\n\n"
-            "• Planning journeys around Helsinki.\n"
-            "• Exploring historical passenger statistics.\n"
-            "• Checking scheduled transport services.\n"
-            "• Finding recently tracked vehicles.\n"
-            "• Navigating your transport dashboard.\n\n"
-            "What would you like to explore today?"
+            "I'm Navora, your TransitLens AI assistant. "
+            "I can help with Helsinki journeys, passenger data, "
+            "scheduled services, and live vehicles."
         )
     }
 
