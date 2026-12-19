@@ -175,6 +175,19 @@ function DashboardSidebar({ nav, active, onNavigate, onClose }) {
       aria-label="Main navigation"
       className={nav ? "sidebar open" : "sidebar"}
     >
+      <div className="mb-2 flex justify-end lg:hidden">
+        <button
+          type="button"
+          aria-label="Close menu"
+          aria-expanded={nav}
+          aria-controls="dashboard-sidebar"
+          onClick={onClose}
+          className="rounded-md p-2 text-blue-500 hover:bg-muted"
+        >
+          <X size={20} />
+        </button>
+      </div>
+
       <div className="brand">
         <div className="logo">
           <Route />
@@ -186,9 +199,6 @@ function DashboardSidebar({ nav, active, onNavigate, onClose }) {
         </div>
       </div>
 
-      <button type="button" aria-label="Close menu" onClick={onClose} className="absolute right-2 top-2 rounded-md p-1 lg:hidden">
-        <X size={18} />
-      </button>
       <div className="navlabel">WORKSPACE</div>
 
       {NAVIGATION_SECTIONS.map(([id, label, Icon, iconColor]) => (
