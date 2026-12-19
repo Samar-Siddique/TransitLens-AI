@@ -24,14 +24,14 @@ import { Tooltip } from "../ui/tooltip";
 
 // Navigation configuration
 const NAVIGATION_SECTIONS = [
-  ["overview", "Overview", LayoutDashboard],
-  ["coverage", "Network coverage", Map],
-  ["patterns", "Temporal patterns", Activity],
-  ["distribution", "Service distribution", Layers],
-  ["advanced", "Advanced analytics", ChartNoAxesCombined],
-  ["passengers", "Passenger analytics", Users],
-  ["live", "Live tracking", RadioTower],
-  ["about", "Methodology", Info],
+  ["overview", "Overview", LayoutDashboard, "text-blue-500"],
+  ["coverage", "Network coverage", Map, "text-emerald-500"],
+  ["patterns", "Temporal patterns", Activity, "text-amber-500"],
+  ["distribution", "Service distribution", Layers, "text-violet-500"],
+  ["advanced", "Advanced analytics", ChartNoAxesCombined, "text-cyan-500"],
+  ["passengers", "Passenger analytics", Users, "text-pink-500"],
+  ["live", "Live tracking", RadioTower, "text-rose-500"],
+  ["about", "Methodology", Info, "text-slate-500 dark:text-slate-400"],
 ];
 
 // API connection indicator
@@ -121,9 +121,10 @@ function DashboardHeader({
     <header>
       <button
         type="button"
-        className="mobile iconbtn"
+        className="mobile iconbtn text-blue-500"
         aria-label={nav ? "Close menu" : "Open menu"}
         aria-expanded={nav}
+        aria-controls="dashboard-sidebar"
         onClick={() => setNav((value) => !value)}
       >
         {nav ? <X /> : <Menu />}
@@ -169,7 +170,11 @@ function DashboardHeader({
 // Dashboard sidebar
 function DashboardSidebar({ nav, active, onNavigate, onClose }) {
   return (
-    <aside className={nav ? "sidebar open" : "sidebar"}>
+    <aside
+      id="dashboard-sidebar"
+      aria-label="Main navigation"
+      className={nav ? "sidebar open" : "sidebar"}
+    >
       <div className="brand">
         <div className="logo">
           <Route />
@@ -186,7 +191,7 @@ function DashboardSidebar({ nav, active, onNavigate, onClose }) {
       </button>
       <div className="navlabel">WORKSPACE</div>
 
-      {NAVIGATION_SECTIONS.map(([id, label, Icon]) => (
+      {NAVIGATION_SECTIONS.map(([id, label, Icon, iconColor]) => (
         <button
           key={id}
           type="button"
@@ -198,7 +203,7 @@ function DashboardSidebar({ nav, active, onNavigate, onClose }) {
           }
           onClick={() => onNavigate(id)}
         >
-          <Icon size={19} />
+          <Icon size={19} className={iconColor} />
           {label}
         </button>
       ))}

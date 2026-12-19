@@ -1,4 +1,6 @@
 import { Button } from "../ui/button";
+import { Tooltip } from "../ui/tooltip";
+import { RotateCcw } from "lucide-react";
 import { modes } from "../../lib/chart-data";
 export default function DashboardFilters({
   draft,
@@ -80,22 +82,28 @@ export default function DashboardFilters({
         >
           Apply filters
         </Button>
-        <Button
-          variant="outline"
-          type="button"
-          className="secondary"
-          onClick={() => {
-            setDraft({
-              start_date: "",
-              end_date: "",
-              mode: "",
-              route_id: "",
-            });
-            setFilters({});
-          }}
-        >
-          Reset
-        </Button>
+        <Tooltip content="Reset">
+          <Button
+            variant="outline"
+            type="button"
+            aria-label="Reset filters"
+            className="secondary group"
+            onClick={() => {
+              setDraft({
+                start_date: "",
+                end_date: "",
+                mode: "",
+                route_id: "",
+              });
+              setFilters({});
+            }}
+          >
+            <RotateCcw
+              size={18}
+              className="transition-transform motion-safe:group-hover:animate-spin"
+            />
+          </Button>
+        </Tooltip>
       </form>
       {metaError && (
         <div className="notice">Filter options unavailable: {metaError}</div>
